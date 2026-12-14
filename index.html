@@ -101,7 +101,8 @@ ul.pts li{margin:2px 0}
 .choice > span:last-child{min-width:0}
 .choice:hover:not(:disabled){border-color:var(--ink)}
 .choice:disabled{cursor:default}
-.choice.pick{border-color:var(--ink);background:var(--sunk)}
+.choice.pick{border-color:var(--ink);border-width:2.5px;background:color-mix(in srgb,var(--ink) 16%,var(--surface))}
+.choice.pick .k{background:var(--ink);color:var(--ink-fg)}
 .choice.right{border-color:var(--ok);background:var(--ok-soft)}
 .choice.right .k{background:var(--ok);color:#fff}
 .choice.wrong{border-color:var(--ng);background:var(--ng-soft)}
@@ -191,8 +192,11 @@ input[type=text]{font:inherit;padding:7px 10px;border:1px solid var(--line);bord
 .stat b{font-family:var(--f-num);font-size:24px;display:block;line-height:1.2}
 .mockgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}
 .mockgrid button{font-family:var(--f-num);font-size:13px;padding:9px 0;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--fg2);cursor:pointer}
-.mockgrid button.ans{background:var(--sunk);color:var(--fg)}
-.mockgrid button.cur{outline:2px solid var(--amber)}
+.mockgrid button.ans{background:var(--ink);border-color:var(--ink);color:var(--ink-fg);font-weight:700}
+.mockgrid button.fl{background:#f0782a;border-color:#f0782a;color:#fff;font-weight:700}
+.mockgrid button.fl:not(.ans){background:transparent;color:#f0782a;border:2px dashed #f0782a}
+.mocklg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--fg2);margin-top:8px}.mocklg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.mockgrid button.cur{outline:3px solid var(--fg);outline-offset:1px}
 .timer{font-family:var(--f-num);font-weight:600;font-size:15px}
 .result-cat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .result-cat .card{padding:10px;text-align:center}
@@ -1930,7 +1934,7 @@ function renderMock(){const s=session;const id=s.ids[s.i],q=Q[id];const a=s.ans[
  <div class="choices">${permOf(id).map((o,k)=>`<button class="choice ${a===o+1?'pick':''}" data-mpick="${o+1}"><span class="k">${k+1}</span><span>${esc(q.c[o])}</span></button>`).join('')}</div>
  <div class="row" style="margin-top:12px"><button class="flagbtn" data-act="flag" aria-pressed="${fl}">${fl?'● 怪しい':'○ 自信がない・怪しい'}</button></div>
  <div class="qnav"><button class="btn ghost" data-act="prevq" ${s.i===0?'disabled':''}>‹ 前へ</button><button class="btn ghost" data-act="mnext" ${s.i+1===s.ids.length?'disabled':''}>次へ ›</button></div>
- <div style="margin-top:14px"><div class="small muted" style="margin-bottom:6px">解答状況 <span class="num">${nAns}/${s.ids.length}</span></div><div class="mockgrid">${s.ids.map((x,i)=>`<button class="${s.ans[x]?'ans':''} ${i===s.i?'cur':''}" data-goto="${i}">${Q[x].label?'補':Q[x].no}</button>`).join('')}</div></div>
+ <div style="margin-top:14px"><div class="small muted" style="margin-bottom:6px">解答状況 <span class="num">${nAns}/${s.ids.length}</span></div><div class="mockgrid">${s.ids.map((x,i)=>`<button class="${s.ans[x]?'ans':''} ${s.flag[x]?'fl':''} ${i===s.i?'cur':''}" data-goto="${i}" aria-label="問${Q[x].no}${s.ans[x]?' 解答済み':' 未解答'}${s.flag[x]?' 自信なし':''}">${Q[x].label?'補':Q[x].no}</button>`).join('')}</div><div class="mocklg"><span><i style="background:var(--ink)"></i>解答済み</span><span><i style="background:#f0782a"></i>自信なし</span><span><i style="border:1px solid var(--line)"></i>未解答</span></div></div>
  <div id="gradeBox" style="margin-top:14px"><button class="btn primary" data-act="grade1">採点する</button></div></div>`}
 function grade(){const s=session;const cat={law:[0,0],chem:[0,0],prop:[0,0]};let score=0;
  s.ids.forEach(id=>{const q=Q[id];const un=s.ans[id]===undefined;if(un)s.ans[id]=0;const a=s.ans[id];const ok=a===q.a;if(!q.label){cat[q.cat][1]++;if(ok){cat[q.cat][0]++;score++}}if(!un)record(id,ok,!!s.flag[id])});
