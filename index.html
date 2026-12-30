@@ -16,6 +16,8 @@
 #ghlogin .gltabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line,#ccc);background:transparent;color:var(--fg);font:inherit;font-weight:700}
 #ghlogin .gltabs button.on{background:var(--fg);color:var(--bg)}
 .fig.ex h4::before{content:'例題'}
+.mvbox video{display:block;width:100%;aspect-ratio:16/9;background:#fdf1e7;border-radius:10px}.mvctl{margin-top:8px}.mverr{color:var(--ng);margin:8px 0 0}
+.mvpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mvpick .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;text-align:center;line-height:1.35}.mvpick .btn span{font-size:12px;font-weight:400}
 </style></head><body>
 <title>乙4 30日ドリル</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -928,7 +930,7 @@ const solved=id=>!!(S.q[id]&&S.q[id].t);
 function revSet(d){const all=PLAN.slice(0,d-1).flatMap(p=>(p.ids||[]).concat(p.more||[]));let a=[...new Set(all)].filter(solved);if(a.length<10)a=a.concat(shuffle(PLAN.slice(0,d-1).flatMap(p=>p.ids||[]).filter(i=>!solved(i))).slice(0,10-a.length));
  const sc=id=>{const r=S.q[id];return r&&r.c+r.w?r.c/(r.c+r.w)-(r.l===0?.3:0)-(r.f?.2:0)+Math.random()*.3:1};const m={};a.forEach(i=>m[i]=sc(i));return a.sort((x,y)=>m[x]-m[y]).slice(0,10)}
 const LRK=d=>'t'+(PLAN[d-1].tp||[]).join('.');
-function exHtml(k){const x=NP.K[k];return `<div class="fig ex"><h4>${x.n}</h4><p style="margin:0 0 8px"><b>${x.q}</b></p><ol style="margin:0 0 8px;padding-left:1.4em">${x.s.map(z=>`<li style="margin:3px 0">${z}</li>`).join('')}</ol><div class="note">${x.m}</div></div>${x.f?figHtml(x.f):''}`}
+function exHtml(k){const x=NP.K[k];return `<div class="fig ex"><h4>${x.n}</h4><p style="margin:0 0 8px"><b>${x.q}</b></p><ol style="margin:0 0 8px;padding-left:1.4em">${x.s.map(z=>`<li style="margin:3px 0">${z}</li>`).join('')}</ol><div class="note">${x.m}</div>${KV[k]?`<details class="kmv" style="margin-top:10px"><summary style="cursor:pointer"><b>▶ 解き方を動画で見る</b> <span class="small muted">${mvT(KV[k])}</span></summary><div class="mvbox" style="margin-top:8px"><video src="mov/k${String(k+1).padStart(2,'0')}.mp4" poster="mov/k${String(k+1).padStart(2,'0')}.jpg" controls playsinline preload="none"></video></div></details>`:''}</div>${x.f?figHtml(x.f):''}`}
 // その日の解説：単元の要点 → くわしい説明 → 例題
 function lessonOf(d){const p=PLAN[d-1];if(!p||!p.tp)return null;const s=[],figs=[];
  p.tp.forEach(i=>{const t=NP.T[i];s.push(['要点：'+t.n,t.p.map(x=>'・'+x+'。').join('<br>')]);t.s.forEach(([a,b])=>{const z=LESSON[a].s[b];if(!s.some(y=>y[0]===z[0]))s.push(z)});t.f.forEach(f=>{if(!figs.includes(f))figs.push(f)})});
@@ -946,7 +948,7 @@ function renderTop(){const n=Math.min(duePool().length,DUECAP)+cardDue().length;
  $('#cd').innerHTML=h}
 function go(t){tab=t;session=null;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));render();window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
-function render(){renderTop();const m=$('#main');if(session){m.innerHTML=session.exday?renderEx():session.lesson?renderLesson():session.cards?renderCard():session.mock&&!session.graded?renderMock():renderQuiz();bindQuiz();linkFigs();return}
+function render(){renderTop();const m=$('#main');if(session){m.innerHTML=session.exday?renderEx():session.movie?renderMovie():session.lesson?renderLesson():session.cards?renderCard():session.mock&&!session.graded?renderMock():renderQuiz();bindQuiz();linkFigs();bindMv();return}
  m.innerHTML=({today:vToday,review:vReview,train:vTrain,bank:vBank,figs:vFigs,gloss:vGloss,prog:vProg,teach:vTeach})[tab]();bindView();linkFigs()}
 // ---------- today ----------
 function vToday(){const cd=curDay();const d=selDay||cd;const p=PLAN[d-1];const due=duePool().length;const qs=dayQuestions(d);
@@ -967,7 +969,7 @@ function vToday(){const cd=curDay();const d=selDay||cd;const p=PLAN[d-1];const d
  <div class="strip">${strip}</div></div>
  <div class="card todo">
  <div class="step ${due?'':'ok'}"><div class="n">1</div><div><h3>復習（期限がきた問題）</h3><p class="small muted">${due?(due>DUECAP?`<b class="num">${due}</b> 問が復習日です。1回 ${DUECAP}問ずつ、古いものから出します（残りは明日以降でも大丈夫）。`:`<b class="num">${due}</b> 問が復習日です。先に片付けましょう。`):'今日の復習はありません。'}</p>${due?`<div class="row"><button class="btn warn" data-act="due">復習する（${Math.min(due,DUECAP)}問）</button><button class="btn ghost" data-tts="e:due">🎧 読み上げで復習</button></div>`:''}</div></div>
- ${lessonOf(d)?`<div class="step ${S.lr&&S.lr[LRK(d)]?'ok':''}"><div class="n">・</div><div><h3>要点を読む（約5分）</h3><p class="small muted">今日の問題に出る言葉です。解く前に読みましょう。${p.read?`教科書がある人は ${p.read} も。`:''}</p>${p.tp.map(i=>`<p style="margin:8px 0 2px"><b>${NP.T[i].n}</b></p><ul class="pts">${NP.T[i].p.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<button class="btn ${S.lr&&S.lr[LRK(d)]?'':'primary'}" data-act="lesson" style="margin-top:8px">${S.lr&&S.lr[LRK(d)]?'図解つきの解説をもう一度読む':'図解つきの解説を読む'}</button></div></div>`:`<div class="step"><div class="n">・</div><div><h3>ポイント</h3><ul class="pts">${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`}
+ ${lessonOf(d)?mvOf(d).length?`<div class="step ${S.lr&&S.lr[LRK(d)]?'ok':''}"><div class="n">・</div><div><h3>要点：読む か、動画で見る</h3><p class="small muted">問題を解く前に、<b>どちらか1つ</b>でOKです。${S.lr&&S.lr[LRK(d)]?'終わっています。何度でも開けます。':''}</p><div class="mvpick"><button class="btn ${S.lr&&S.lr[LRK(d)]?'':'primary'}" data-act="movie">▶ 動画で見る<span>${mvOf(d).length}本・約${mvMin(mvOf(d))}分</span></button><button class="btn ${S.lr&&S.lr[LRK(d)]?'':'primary'}" data-act="lesson">📖 読む<span>図解つき・約5分</span></button></div><details><summary style="cursor:pointer" class="small"><b>要点だけ見る</b>（${p.tp.map(i=>NP.T[i].n).join('、')}）</summary>${p.tp.map(i=>`<p style="margin:8px 0 2px"><b>${NP.T[i].n}</b></p><ul class="pts">${NP.T[i].p.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</details></div></div>`:`<div class="step ${S.lr&&S.lr[LRK(d)]?'ok':''}"><div class="n">・</div><div><h3>要点を読む（約5分）</h3><p class="small muted">今日の問題に出る言葉です。解く前に読みましょう。${p.read?`教科書がある人は ${p.read} も。`:''}</p>${p.tp.map(i=>`<p style="margin:8px 0 2px"><b>${NP.T[i].n}</b></p><ul class="pts">${NP.T[i].p.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<button class="btn ${S.lr&&S.lr[LRK(d)]?'':'primary'}" data-act="lesson" style="margin-top:8px">${S.lr&&S.lr[LRK(d)]?'図解つきの解説をもう一度読む':'図解つきの解説を読む'}</button></div></div>`:`<div class="step"><div class="n">・</div><div><h3>ポイント</h3><ul class="pts">${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`}
  ${task}
  ${(()=>{const nc=dayCards(d),dc=cardDue();const n=nc.length+dc.length;const has=CARDS.some(c=>c.day===d);if(!has&&!dc.length)return '';return `<div class="step ${n?'':'ok'}"><div class="n">暗</div><div><h3>暗記カード</h3><p class="small muted">${n?`新しいカード ${nc.length}枚${dc.length?`・復習 ${dc.length}枚`:''}。めくって「覚えた／まだ」を選びます。`:'今日のカードは終わりました。'}</p>${n?`<button class="btn warn" data-act="cardsday">カードをめくる（${n}枚）</button>`:''}</div></div>`})()}
  <div class="step ${done?'ok':''}"><div class="n">3</div><div>${done&&d===cd&&d<NDAYS?`<p class="small muted" style="margin:0 0 6px">Day ${d} は完了しています。</p><div class="row"><button class="btn primary" data-act="advance">Day ${d+1} に進む</button><button class="btn ghost small" data-act="toggleDone">完了を取り消す</button></div>`:`<button class="btn ${done?'':'ghost'}" data-act="toggleDone">${done?'完了済み（取り消す）':d===cd?'今日の分を完了にする':'Day '+d+' を完了にする'}</button>${!done&&d>=cd?'<p class="small muted" style="margin:6px 0 0">完了にすると次のDayに進みます。やらなかった日は進みません。</p>':''}`}</div></div>
@@ -1969,6 +1971,26 @@ function renderLesson(){const d=session.lesson;const L=lessonOf(d);const p=PLAN[
  <p class="small muted">教科書で詳しく読むなら：${p.read||''}　／　下線の言葉はタップで意味が出ます。</p>
  <div class="row"><button class="btn primary" data-act="lesson2q">読んだ。問題へ進む</button>${CARDS.some(c=>c.day===d)?'<button class="btn warn" data-act="lesson2c">先に暗記カード</button>':''}<button class="btn ghost" data-act="lessondone">読んだ（閉じる）</button></div></div>`}
 function renderEx(){const s=session;return `<div class="card stack lesson"><div class="row" style="justify-content:space-between"><b>Day ${s.exday}　はじめての計算</b><button class="btn ghost small" data-act="quit">× 閉じる</button></div><p class="small muted" style="margin:0">今日の問題に、この計算が出ます。先に解き方を見ておきましょう。</p>${s.exs.map(exHtml).join('')}<div class="row"><button class="btn primary" data-act="exgo">わかった。問題へ進む</button></div></div>`}
+// ---------- 動画で見る ----------
+const MV={"0": 154, "1": 130, "2": 118, "3": 108, "4": 111, "5": 95, "6": 113, "7": 105, "8": 104, "9": 104, "10": 99, "11": 111, "12": 109, "13": 98, "14": 116, "15": 110, "16": 112, "17": 113, "18": 116, "19": 105, "20": 113, "21": 110, "22": 104, "23": 106, "24": 98, "25": 120, "26": 134, "27": 111, "28": 127, "29": 113, "30": 116, "31": 113, "32": 125, "33": 100, "34": 127},KV={"0": 146}; // 番号（0から）:秒
+const mvF=i=>'mov/'+String(+i+1).padStart(2,'0'),mvT=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const mvOf=d=>((PLAN[d-1]||{}).tp||[]).filter(i=>MV[i]);
+const mvMin=a=>Math.max(1,Math.round(a.reduce((x,i)=>x+MV[i],0)/60));
+function mvBox(src,i){return `<div class="mvbox"><video id="mv" src="${src}.mp4" poster="${src}.jpg" controls playsinline preload="metadata" ${i===undefined?'':`data-mv="${i}"`}></video><p class="small mverr" hidden>動画を開けませんでした。電波の良い所でもう一度開くか、「読む」で進めてください。</p><div class="row mvctl"><button class="btn small" data-mvc="-10">⏪ 10秒もどる</button><button class="btn small" data-mvc="10">10秒すすむ ⏩</button><button class="btn small ghost" data-mvc="r">速さ ${mvRate}倍</button></div></div>`}
+let mvRate=1;
+function bindMv(){const v=$('#mv');if(!v)return;v.playbackRate=v.defaultPlaybackRate=mvRate;
+ v.addEventListener('error',()=>{const e=$('.mverr');if(e)e.hidden=false});
+ v.addEventListener('ended',()=>{const s=session;if(!s||!s.movie||v.dataset.mv===undefined)return;S.mv=S.mv||{};S.mv[v.dataset.mv]=1;save();const n=$('#mvnext');const b=document.querySelector(`[data-mvi="${v.dataset.mv}"]`);if(b&&!b.textContent.startsWith('✓'))b.textContent='✓ '+b.textContent;if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ document.querySelectorAll('[data-mvc]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=b.dataset.mvc;if(c==='r'){const a=[1,1.25,1.5,.8];mvRate=a[(a.indexOf(mvRate)+1)%a.length];v.playbackRate=v.defaultPlaybackRate=mvRate;b.textContent='速さ '+mvRate+'倍'}else v.currentTime=Math.max(0,Math.min((v.duration||1e4)-.1,v.currentTime+ +c))});
+ document.querySelectorAll('[data-mvi]').forEach(b=>b.onclick=e=>{e.stopPropagation();session.mi=+b.dataset.mvi;render();const m=$('.mvbox');if(m)m.scrollIntoView({block:'center'});const w=$('#mv');if(w){const r=w.play();if(r&&r.catch)r.catch(()=>{})}})}
+function renderMovie(){const s=session,d=s.movie,p=PLAN[d-1],a=mvOf(d);const i=s.mi===undefined?a[0]:s.mi,k=a.indexOf(i),nx=k>=0?a[k+1]:undefined,no=(p.tp||[]).filter(x=>!MV[x]),seen=S.mv||{};
+ const bt=(x,n)=>`<button class="btn small ${x===i?'primary':''}" data-mvi="${x}">${seen[x]?'✓ ':''}${NP.T[x].n}（${mvT(MV[x])}）</button>`;
+ return `<div class="card stack lesson"><div class="row" style="justify-content:space-between"><span>${chip(p.cat)} <span class="small muted">Day ${d} の動画</span></span><button class="btn ghost small" data-act="quit">× 閉じる</button></div>
+ <h2>${NP.T[i].n}</h2>${mvBox(mvF(i),i)}
+ ${a.length>1?`<div><b class="small">この日の動画（${a.length}本）</b><div class="row" style="margin-top:6px">${a.map(bt).join('')}</div></div>`:''}
+ ${no.map(x=>`<section><h3>${NP.T[x].n} <span class="small muted">動画は準備中です。ここを読みましょう</span></h3><ul class="pts">${NP.T[x].p.map(z=>`<li>${z}</li>`).join('')}</ul></section>`).join('')}
+ <div class="row" id="mvnext">${nx!==undefined?`<button class="btn primary" data-mvi="${nx}">次の動画へ ▶</button>`:''}<button class="btn ${nx!==undefined?'':'primary'}" data-act="lesson2q">見た。問題へ進む</button><button class="btn ghost" data-act="lessondone">見た（閉じる）</button><button class="btn ghost" data-act="lesson">📖 読む にかえる</button></div>
+ <details><summary style="cursor:pointer"><b>ほかの動画も見る</b> <span class="small muted">全${Object.keys(MV).length}本</span></summary><div class="row" style="margin-top:8px">${Object.keys(MV).map(Number).filter(x=>!a.includes(x)).map(x=>bt(x)).join('')}</div></details></div>`}
 // ---------- cards ----------
 function startCards(ids,title){if(!ids.length)return;session={cards:true,ids:ids.slice(),i:0,flip:false,title,res:{}};render();window.scrollTo(0,0)}
 function renderCard(){const s=session;if(s.i>=s.ids.length){const ids=Object.keys(s.res);const ok=ids.filter(i=>s.res[i]).length;const ng=ids.filter(i=>!s.res[i]);
@@ -2026,12 +2048,13 @@ document.getElementById('main').addEventListener('click',e=>{
  case 'back':selDay=null;render();break;
  case 'setcur':S.cur=d;selDay=null;dayMsg=`今日のDayを ${d} にしました。`;save();render();window.scrollTo(0,0);break;
  case 'due':start(shuffle(dueSorted().slice(0,DUECAP)),'今日の復習');break;
- case 'lesson':session={lesson:d};S.lr=S.lr||{};render();window.scrollTo(0,0);break;
- case 'lessondone':S.lr[LRK(session.lesson)]=true;save();session=null;render();window.scrollTo(0,0);break;
+ case 'movie':session={movie:d};S.lr=S.lr||{};render();window.scrollTo(0,0);break;
+ case 'lesson':session={lesson:session&&session.movie||d};S.lr=S.lr||{};render();window.scrollTo(0,0);break;
+ case 'lessondone':S.lr[LRK(session.lesson||session.movie)]=true;save();session=null;render();window.scrollTo(0,0);break;
  case 'newok':S.seenNew=1;save();render();break;
  case 'exgo':{const s=session,au=s.audioNext;S.exs=S.exs||{};s.exs.forEach(k=>S.exs[k]=1);save();start(s.next[0],s.next[1],Object.assign({},s.next[2],{noex:1}));if(au&&session&&session.ids){session.audio=true;setTimeout(readQ,60)}break}
  case 'daymore':{const m=PLAN[d-1].more||[],n=m.filter(i=>!solved(i));start((n.length?n:shuffle(m)).slice(0,10),'Day '+d+'：もっと解く');break}
- case 'lesson2q':{const dd=session.lesson;S.lr[LRK(dd)]=true;S.exs=S.exs||{};(PLAN[dd-1].ex||[]).forEach(k=>S.exs[k]=1);save();const qs=dayQuestions(dd);const rest=qs.filter(id=>!(S.q[id]&&S.q[id].t));start(rest.length&&rest.length<qs.length?rest:qs,'Day '+dd+'：'+PLAN[dd-1].t,{day:dd});break}
+ case 'lesson2q':{const dd=session.lesson||session.movie;S.lr[LRK(dd)]=true;S.exs=S.exs||{};(PLAN[dd-1].ex||[]).forEach(k=>S.exs[k]=1);save();const qs=dayQuestions(dd);const rest=qs.filter(id=>!(S.q[id]&&S.q[id].t));start(rest.length&&rest.length<qs.length?rest:qs,'Day '+dd+'：'+PLAN[dd-1].t,{day:dd});break}
  case 'lesson2c':{const dd=session.lesson;S.lr[LRK(dd)]=true;save();session=null;startCards(dayCards(dd).concat(cardDue()),'Day '+dd+' の暗記カード');break}
  case 'cardsday':startCards(dayCards(d).concat(shuffle(cardDue()).slice(0,30)),'Day '+d+' の暗記カード');break;
  case 'cardsdue':startCards(shuffle(cardDue()),'暗記カードの復習');break;
@@ -2103,7 +2126,7 @@ const _rq=renderQuiz;renderQuiz=function(){const s=session;if(s.mock&&s.graded){
 const _rs=renderSummary;
 document.addEventListener('keydown',e=>{if(!session||e.target.matches('input,textarea'))return;const s=session;
  if(s.cards){if(e.key===' '||e.key==='Enter'){if(!s.flip){e.preventDefault();s.flip=true;render()}}else if(s.flip&&(e.key==='1'||e.key==='2')){const b=document.querySelector(e.key==='1'?'[data-act="cardng"]':'[data-act="cardok"]');if(b)b.click()}return}
- if(s.lesson||s.exday)return;
+ if(s.lesson||s.exday||s.movie)return;
  if(/^[1-5]$/.test(e.key)){const b=document.querySelectorAll('.choices .choice')[+e.key-1];if(b&&!b.disabled)b.click()}
  else if(e.key==='f'||e.key==='F'){const b=document.querySelector('[data-act="flag"]');if(b&&!b.disabled)b.click()}
  else if(e.key==='Enter'){const b=document.querySelector('[data-act="nextq"],[data-act="mnext"]');if(b&&!b.disabled){e.preventDefault();b.click()}}});
