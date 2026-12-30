@@ -20,6 +20,10 @@
 .exmv{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.exmv summary{cursor:pointer;line-height:1.5}.exmvb{margin-top:10px}
 .mvpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mvpick .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;text-align:center;line-height:1.35}.mvpick .btn span{font-size:12px;font-weight:400}
 .vgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:8px}.vit{font:inherit;color:inherit;text-align:left;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}.vit[aria-current="true"]{outline:3px solid var(--amber)}.vit .th{position:relative;display:block;aspect-ratio:16/9;background:#fdf1e7}.vit img{width:100%;height:100%;object-fit:cover;display:block}.vit .tm{position:absolute;right:6px;bottom:6px;background:rgba(20,24,30,.82);color:#fff;font-size:12px;line-height:1;padding:4px 6px;border-radius:5px}.vit .sn{position:absolute;left:6px;top:6px;background:#1d7f4e;color:#fff;font-size:12px;line-height:1;padding:4px 6px;border-radius:5px}.vit .nm{padding:8px 10px 10px;font-size:14px;line-height:1.4;font-weight:600}
+.hbtn{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap;flex:none}.hbtn[aria-current="true"]{background:var(--amber);color:#1a1300;border-color:var(--amber)}@media(max-width:340px){.hbtn{padding:5px 7px;font-size:11px}}
+#tut{position:fixed;inset:0;z-index:900}#tut .hole{position:absolute;border-radius:14px;box-shadow:0 0 0 4px var(--amber),0 0 0 9999px rgba(15,18,24,.72);pointer-events:none;transition:all .25s}#tut .dim{position:absolute;inset:0;background:rgba(15,18,24,.72)}
+#tut .tb{position:absolute;left:12px;right:12px;margin:0 auto;max-width:460px;background:var(--surface);color:var(--fg);border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-height:calc(100dvh - 24px);overflow:auto}#tut .th{display:flex;gap:12px;align-items:center}#tut .th img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:#fdf1e7}#tut h2{outline:none;margin:0;font-size:18px;line-height:1.35}#tut p{margin:8px 0 0;line-height:1.65}#tut .tn{font-size:12px;color:var(--fg2)}#tut .tf{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap}#tut .tskip{font:inherit;font-size:13px;background:none;border:0;color:var(--fg2);text-decoration:underline;padding:8px 4px;cursor:pointer}#tut .fv{display:grid;gap:8px;margin-top:10px}#tut .fv .btn{text-align:left}
+.hflow{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.hflow li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.hflow li>b:first-child{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#1a1300}.htb{width:100%;border-collapse:collapse;font-size:14px}.htb th,.htb td{border-top:1px solid var(--line);padding:9px 8px 9px 0;text-align:left;vertical-align:top;line-height:1.5}.htb tr:first-child th,.htb tr:first-child td{border-top:0}.htb th{width:36%;font-weight:700}.hq{border-top:1px solid var(--line);padding:10px 0}.hq summary{cursor:pointer;font-weight:700;line-height:1.5}.hq p{margin:6px 0 0}
 </style></head><body>
 <title>乙4 30日ドリル</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -232,7 +236,7 @@ input[type=date]{font:inherit;padding:6px 8px;border:1px solid var(--line);borde
 window.__API='https://script.google.com/macros/s/AKfycbxO_G0Za0b2WrdT_IZcx71D_EueeThD0T1qa-4Eg8lJXvLC_f6dL51KskF5ouKNndbsSQ/exec';
 </script><div class="wrap">
 <header class="top">
-  <div class="brand"><div class="mark">危</div><h1>乙4 50日ドリル</h1><div class="cd" id="cd"></div></div>
+  <div class="brand"><div class="mark">危</div><h1>乙4 50日ドリル</h1><button class="hbtn" data-help="1">？ 使い方</button><div class="cd" id="cd"></div></div>
   <nav class="tabs" role="tablist" id="tabs">
     <button data-t="today" aria-selected="true">今日</button>
     <button data-t="review">復習<span class="badge" id="dueBadge" hidden></span></button>
@@ -952,7 +956,7 @@ function renderTop(){const n=Math.min(duePool().length,DUECAP)+cardDue().length;
 function go(t){tab=t;session=null;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));render();window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
 function render(){renderTop();const m=$('#main');if(session){m.innerHTML=session.exday?renderEx():session.movie?renderMovie():session.lesson?renderLesson():session.cards?renderCard():session.mock&&!session.graded?renderMock():renderQuiz();bindQuiz();linkFigs();bindMv();return}
- m.innerHTML=({today:vToday,review:vReview,vids:vVids,train:vTrain,bank:vBank,figs:vFigs,gloss:vGloss,prog:vProg,teach:vTeach})[tab]();bindView();linkFigs()}
+ m.innerHTML=({today:vToday,help:vHelp,review:vReview,vids:vVids,train:vTrain,bank:vBank,figs:vFigs,gloss:vGloss,prog:vProg,teach:vTeach})[tab]();bindView();linkFigs()}
 // ---------- today ----------
 function vToday(){const cd=curDay();const d=selDay||cd;const p=PLAN[d-1];const due=duePool().length;const qs=dayQuestions(d);
  const answered=qs.filter(id=>S.q[id]&&S.q[id].t).length;const done=!!S.days[d];
@@ -962,7 +966,7 @@ function vToday(){const cd=curDay();const d=selDay||cd;const p=PLAN[d-1];const d
  else{task=`<div class="step ${done?'ok':''}"><div class="n">2</div><div><h3>今日の問題 <span class="muted small num">${qs.length}問${p.nk?`（うち計算 ${p.nk}問）`:''}</span></h3>${p.ids?`<p class="small muted">解いた問題 <span class="num">${answered}/${qs.length}</span></p>`:p.kind==='rev'?'<p class="small muted">新しい内容はありません。これまでに解いた問題から、できていない順に10問選びます。</p>':p.kind==='final'?'<p class="small muted">復習リストの全問を解きます。</p>':'<p class="small muted">正答率が低い問題・まだ解いていない問題から選びます。</p>'}${(p.ex||[]).map(k=>`<details style="margin:0 0 10px"><summary style="cursor:pointer"><b>はじめての計算：${NP.K[k].n}</b> <span class="small muted">例題と解き方</span></summary>${exHtml(k)}</details>`).join('')}<div class="row">${p.ids&&answered<qs.length&&answered>0?`<button class="btn primary" data-act="dayrest">続きから（未回答 ${qs.length-answered}問）</button><button class="btn" data-act="day">最初から</button>`:qs.length>15?`<button class="btn ${halfDone(d,0)?'ghost':'primary'}" data-act="dayhalf" data-h="0">${halfDone(d,0)?'✓ ':''}前半 ${Math.ceil(qs.length/2)}問${halfDone(d,0)?'（済）':''}</button><button class="btn ${halfDone(d,1)?'ghost':'primary'}" data-act="dayhalf" data-h="1">${halfDone(d,1)?'✓ ':''}後半 ${qs.length-Math.ceil(qs.length/2)}問${halfDone(d,1)?'（済）':''}</button><button class="btn ghost" data-act="day">${S.days[d]?'✓ 全部（済）':'全部'}</button>`:`<button class="btn primary" data-act="day" ${qs.length?'':'disabled'}>${p.ids&&answered?'もう一度解く':'解く'}</button>`}${qs.length?`<button class="btn ghost" data-tts="e:day:${d}">🎧 読み上げで解く（運転用）</button>`:''}</div>${qs.length>15&&!(p.ids&&answered&&answered<qs.length)?'<p class="small muted">多い日は前半・後半に分けて解けます。</p>':''}${p.more&&p.more.length?(()=>{const n=p.more.filter(i=>!solved(i)).length;return `<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>もっと解く</b> <span class="small muted">${p.more.length}問（まだ解いていない ${n}問）</span><p class="small muted" style="margin:2px 0 8px">やらなくても、この日は完了になります。余裕がある日にどうぞ。</p><button class="btn ghost small" data-act="daymore">${n?'もっと解く（10問ずつ）':'もう一度解く（10問）'}</button></div>`})():''}</div></div>`}
  const draft=S.mockDraft;
  const examAsk=!S.exam?`<div class="card row" style="justify-content:space-between"><div><h3 style="margin:0">試験日はいつですか？</h3><p class="small muted" style="margin:0">入れると残り日数が上に出ます。</p></div><input type="date" id="examD" aria-label="試験日"></div>`:'';
- const welcome=STUDENT&&!S.seenWelcome?`<div class="card" style="border-color:var(--amber)"><h3 style="margin:0 0 4px">ログインは不要です</h3><p class="small" style="margin:0">「ログイン」や「サインイン」の表示が出ても押さずにそのまま使えます。記録はこのスマホに保存されるので、毎回同じスマホの同じブラウザで開いてください。</p><button class="btn small" data-act="welcomeok" style="margin-top:8px">わかった</button></div>`:'';
+ const welcome=false?`<div class="card" style="border-color:var(--amber)"><h3 style="margin:0 0 4px">ログインは不要です</h3><p class="small" style="margin:0">「ログイン」や「サインイン」の表示が出ても押さずにそのまま使えます。記録はこのスマホに保存されるので、毎回同じスマホの同じブラウザで開いてください。</p><button class="btn small" data-act="welcomeok" style="margin-top:8px">わかった</button></div>`:'';
  const newp=S.old&&!S.seenNew?`<div class="card" style="border-color:var(--ok)"><h3 style="margin:0 0 4px">問題の並びが新しくなりました</h3><p class="small" style="margin:0">やさしい内容から始まる順番です。計算はDay 10からで、はじめて出る日は例題がつきます。これまでに解いた問題・復習リスト・模試の記録は、そのまま残っています。${S.old.n?`完了した<b>${FZ().length}日</b>は、解いた内容のまま残しました。Day ${curDay()}から、残りの問題を新しい順番で進めます。`:''}</p><button class="btn small" data-act="newok" style="margin-top:8px">わかった</button></div>`:'';
  const rc=recCourse(),recCard=rc&&rc!==NDAYS&&!Object.keys(S.days).some(k=>S.days[k])?`<div class="card row" style="justify-content:space-between"><div style="flex:1;min-width:180px"><b>試験まで${diffDays(todayStr(),S.exam)}日です。</b><p class="small muted" style="margin:0">${rc}日コースがおすすめです（今は${NDAYS}日）。</p></div><button class="btn small primary" data-course="${rc}">${rc}日にする</button></div>`:'';
  const msg=dayMsg;dayMsg='';
@@ -2393,7 +2397,7 @@ async function ghPull(first){if(!AUTH)return;try{const r=await api('load',{token
   const localAt=S._at||0;
   if(r.json&&r.at>localAt){if(ghApply(r.json)){lsSet();if(!session)render();else renderTop()}}
   else if(localAt>r.at||!r.json){dirty=true;flush()}
-  if(first&&!dirty)ghVisit(r.at);
+  window.__ghReady=1;if(first&&!dirty)ghVisit(r.at);
   ghStatus('同期済み '+new Date().toTimeString().slice(0,5))}catch(e){ghStatus('オフライン（この端末に保存中）',true)}}
 async function ghLogout(expired){if(dirty&&!expired){clearTimeout(saveTimer);try{await flush()}catch(e){}}try{localStorage.removeItem(TK)}catch(e){}AUTH=null;location.reload()}
 function acctCard(){if(!AUTH)return '';return `<div class="card"><h3 style="margin:0 0 4px">👤 ${esc(AUTH.name)} <span class="small muted">（ID: ${esc(AUTH.id)}）</span></h3><p class="small muted" style="margin:0 0 8px">記録は自動でオンラインに保存され、先生にも共有されます。ほかの端末でも同じIDとパスワードでログインすると続きから取り組めます。<br><span id="ghst"></span></p><div class="row"><button class="btn ghost" data-act="ghsync">今すぐ同期</button><button class="btn ghost" data-act="ghout">ログアウト</button></div></div>`}
@@ -2423,7 +2427,7 @@ function ghLoginView(){const d=document.createElement('div');d.id='ghlogin';d.in
 if(AUTH)LSK=LSK+'-'+AUTH.id;
 setTimeout(function ghBoot(){if(AUTH&&!S.name){S.name=AUTH.name}if(!API){document.body.insertAdjacentHTML('afterbegin','<div style="background:#c0322b;color:#fff;padding:8px;text-align:center">記録サーバーのURLが設定されていません（先生向け：index.html の __API を設定）</div>');return}
  if(!AUTH){ghLoginView();return}
- ghPull(true);setInterval(()=>{if(!dirty&&!session&&document.visibilityState==='visible'&&!document.querySelector('#vidp video'))ghPull()},120000)},0);
+ ghPull(true);setInterval(()=>{if(!dirty&&!session&&document.visibilityState==='visible'&&!document.querySelector('#vidp video')&&!TUT)ghPull()},120000)},0);
 
 // ---------- boot ----------
 (function(){const l=lsGet();if(l&&l.v)S=Object.assign(S,l);render()})();
@@ -2437,6 +2441,49 @@ setTimeout(function ghBoot(){if(AUTH&&!S.name){S.name=AUTH.name}if(!API){documen
 
 
 ;(()=>{const f=()=>{if(location.hash==='#video'&&tab!=='vids')go('vids')};window.addEventListener('hashchange',f);[0,400,1500].forEach(t=>setTimeout(f,t))})();
+// ---------- はじめての案内・使い方 ----------
+let TUT=null;const tutGH=typeof ghPull==='function';
+const tutStep=t=>[...document.querySelectorAll('.todo .step')].find(x=>{const h=x.querySelector('h3');return h&&h.textContent.trim().startsWith(t)});
+const TUTS=()=>[
+ {h:'ようこそ！',img:'hello',t:'使い方を、1分くらいで案内します。押すボタンは、4つだけです。',go:'はじめる',skip:'あとで見る'},
+ ...(!S.fav&&FAVS?[{h:'まず、好きなことを1つ選ぼう',img:'hello',t:'選んだ分野の問題が、多めに出ます。迷ったら「まだわからない」でOK。あとで変えられます。',fav:1}]:[]),
+ {h:'まず、動画を見る か、読む',n:1,t:'問題の前に、どちらか<b>1つ</b>をやります。どちらも3〜5分くらいです。',el:()=>tutStep('要点')},
+ {h:'次に、今日の問題を解く',n:2,t:'「解く」を押すと始まります。<b>まちがえても大丈夫。</b>まちがえた問題は自動で「復習」に入り、また出てきます。',el:()=>tutStep('今日の問題')},
+ {h:'暗記カードをめくる',n:3,t:'答えを思い出してから、カードをタップ。「覚えた」か「まだ」を選びます。',el:()=>tutStep('暗記カード')},
+ {h:'最後に、ここを押す',n:4,t:'全部終わったら押します。<b>これで、次の Day に進みます。</b>押し忘れると、次の日も同じ Day のままです。',el:()=>{const b=document.querySelector('.todo [data-act="toggleDone"],.todo [data-act="advance"]');return b&&b.closest('.step')}},
+ {h:'明日からは、復習が最初',t:'前にまちがえた問題があると、ここに出ます。<b>上から順に進めれば OK です。</b>',el:()=>tutStep('復習')},
+ {h:'ほかのページは、自由に使おう',t:'「動画」や「用語集」などは、やりたいときだけでOK。毎日やるのは「今日」だけです。',el:()=>document.getElementById('tabs')},
+ {h:'これで準備OK！',img:'cheer',t:'困ったときは、上の「使い方」を押すと、いつでもこの説明を見られます。',go:'Day '+curDay()+' を始める'}];
+function tutOpen(){if(session)session=null;selDay=null;go('today');TUT={i:0,L:TUTS()};tutDraw()}
+function tutClose(start){TUT=null;const o=document.getElementById('tut');if(o)o.remove();document.body.style.overflow='';if(!S.tut){S.tut=1;save()}render();if(start){const m=document.querySelector('.mvpick')||document.querySelector('.todo');if(m)m.scrollIntoView({block:'center',behavior:'smooth'})}}
+function tutDraw(){if(!TUT)return;let o=document.getElementById('tut');if(!o){o=document.createElement('div');o.id='tut';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','使い方の案内');document.body.appendChild(o);document.body.style.overflow='hidden'}
+ let s=TUT.L[TUT.i],el=s.el&&s.el();while(s&&s.el&&!el){TUT.i+=TUT.back?-1:1;s=TUT.L[TUT.i];el=s&&s.el&&s.el()}if(!s)return tutClose();
+ const last=TUT.i===TUT.L.length-1,first=TUT.i===0;
+ const fv=s.fav?`<div class="fv">${FAVS.map(([k,w])=>`<button class="btn" data-tutfav="${k}">${w}</button>`).join('')}</div>`:'';
+ o.innerHTML=`${el?'<div class="hole"></div>':'<div class="dim"></div>'}<div class="tb"><div class="th">${s.img?`<img src="img/shiba_${s.img}.jpg" alt="">`:''}<div><div class="tn">${TUT.i+1} / ${TUT.L.length}</div><h2 tabindex="-1">${s.h}</h2></div></div><p>${s.t}</p>${fv}<div class="tf">${first?`<button class="btn ghost" data-tut="skip">${s.skip}</button>`:`<button class="btn ghost" data-tut="back">‹ もどる</button>`}${!first&&!last?'<button class="tskip" data-tut="skip">案内を終わる</button>':''}${s.fav?'':`<button class="btn primary" data-tut="${last?'start':'next'}">${s.go||'次へ ›'}</button>`}</div></div>`;
+ if(el){const top=document.querySelector('header.top').getBoundingClientRect().bottom;if(el.id!=='tabs'){const r=el.getBoundingClientRect();window.scrollTo(0,Math.max(0,window.scrollY+r.top-top-14))}else window.scrollTo(0,0)}
+ tutPlace(el);const h=o.querySelector('h2');if(h)h.focus({preventScroll:true})}
+function tutPlace(el){const o=document.getElementById('tut');if(!o)return;const b=o.querySelector('.tb'),H=window.innerHeight,bh=b.offsetHeight;if(!el){b.style.top=Math.max(12,(H-bh)/2)+'px';return}
+ const r=el.getBoundingClientRect(),p=6,hh=Math.min(r.height,H*.5),q=o.querySelector('.hole');q.style.cssText=`left:${Math.max(4,r.left-p)}px;top:${r.top-p}px;width:${Math.min(window.innerWidth-8,r.width+p*2)}px;height:${hh+p*2}px`;
+ const below=H-(r.top+hh+p),above=r.top-p;let t;if(below>=bh+16)t=r.top+hh+p+14;else if(above>=bh+16)t=r.top-p-bh-14;else t=H-bh-10;b.style.top=Math.max(8,Math.min(t,H-bh-8))+'px'}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-tutfav]');if(f){const q=document.querySelector(`#favask [data-fav="${f.dataset.tutfav}"]`);if(q)q.click();const g=document.querySelector('#favask [data-favgo]');if(g)g.click();if(TUT){TUT.L=TUTS();TUT.i=1;TUT.back=0;tutDraw()}return}
+ const h=e.target.closest('[data-help]');if(h){go('help');return}
+ const t=e.target.closest('[data-tut]');if(!t)return;const a=t.dataset.tut;if(a==='open')return tutOpen();if(!TUT)return;if(a==='next'){TUT.back=0;TUT.i++;tutDraw()}else if(a==='back'){TUT.back=1;TUT.i=Math.max(0,TUT.i-1);tutDraw()}else tutClose(a==='start')});
+document.addEventListener('keydown',e=>{if(!TUT)return;if(e.key==='Escape')tutClose()},true);
+window.addEventListener('resize',()=>{if(TUT)tutDraw()});
+// 初めて使う人（1日も終わっていない人）だけに出す
+(()=>{let n=0;const w=setInterval(()=>{n++;if(n>1000||S.tut||celCount()>0&&(!tutGH||window.__ghReady)){clearInterval(w);return}
+ if(TUT||session||tab!=='today'||document.getElementById('ghlogin')||document.getElementById('celov'))return;if(tutGH&&!(AUTH&&window.__ghReady))return;if(n<4)return;clearInterval(w);tutOpen()},300)})();
+function vHelp(){const T=(k,n,d)=>`<tr><th><button class="btn small" data-helpgo="${k}">${n}</button></th><td>${d}</td></tr>`,q=(a,b)=>`<details class="hq"><summary>${a}</summary><p>${b}</p></details>`,li=(n,h,d)=>`<li><b>${n}</b><div><b>${h}</b><div class="small muted">${d}</div></div></li>`;
+ return `<div class="stack"><div class="card"><h2 style="margin:0">使い方</h2><p style="margin:8px 0 0">毎日やるのは、<b>「今日」のページだけ</b>です。上から順に進めれば、全部の範囲が終わります。</p><div class="row" style="margin-top:12px"><button class="btn primary" data-tut="open">▶ 案内をもう一度見る（1分）</button><button class="btn" data-helpgo="today">「今日」を開く</button></div></div>
+ <div class="card"><h3 style="margin:0">はじめての日にすること</h3><ol class="hflow">${li(1,'好きなことを1つ選ぶ','その分野の問題が、多めに出ます。迷ったら「まだわからない」でOK。')}${li(2,'試験日を入れる','決まっている人だけ。残りの日数が、右上に出ます。')}${li(3,'Day 1 を始める','下の「1日の進め方」のとおりに進めます。')}</ol></div>
+ <div class="card"><h3 style="margin:0">1日の進め方</h3><ol class="hflow">${li(1,'復習する','前にまちがえた問題が出ます。Day 1 には、まだありません。')}${li(2,'動画を見る か、読む','どちらか1つでOK。問題のヒントになります。')}${li(3,'今日の問題を解く','まちがえて大丈夫。解説を読めば十分です。')}${li(4,'暗記カードをめくる','「覚えた」か「まだ」を選びます。カードがない日もあります。')}${li(5,'次の日に進む','「今日の分を完了にする」か「Day ○ に進む」を押します。')}</ol></div>
+ <div class="card"><h3 style="margin:0">上手な進め方</h3><ul class="pts" style="margin-top:8px"><li><b>1日に1Day</b>がめやすです。時間がある日は、2日分やってもかまいません。</li><li>休んだ日があっても大丈夫。<b>続きの Day から</b>始められます。</li><li>たまたま正解した問題は、<b>「自信がない・怪しい」</b>を押しましょう。復習に入ります。</li><li>復習が出ている日は、<b>復習を先に</b>やると、忘れにくくなります。</li><li>試験の前は、模擬試験で時間を計って練習しましょう。</li></ul></div>
+ <div class="card"><h3 style="margin:0 0 6px">ボタンの意味</h3><table class="htb"><tbody><tr><th>自信がない・怪しい</th><td>正解しても、復習に入れておきます。</td></tr><tr><th>🎬 動画で確認</th><td>答えたあとに出ます。その問題に合う動画を見られます。</td></tr><tr><th><u>点線の下線</u>の言葉</th><td>タップすると、意味が出ます。</td></tr><tr><th>🎧 読み上げで解く</th><td>問題を声で読みます。</td></tr><tr><th>‹ ›</th><td>ほかの日の内容を見られます。</td></tr></tbody></table></div>
+ <div class="card"><h3 style="margin:0 0 6px">上のタブでできること</h3><table class="htb"><tbody>${T('today','今日','毎日やるところ。ここだけでOK。')}${T('review','復習','まちがえた問題の一覧。')}${T('vids','動画','解説の動画、全部。')}${T('train','特訓','○×ドリルや、苦手な所の練習。')}${T('bank','問題集','好きな問題や模擬試験を選んで解く。')}${T('figs','暗記','暗記カードと、図や表。')}${T('gloss','用語集','言葉の意味を調べる。')}${T('prog','記録','正解率を見る。日数や試験日を変える。')}</tbody></table></div>
+ <div class="card"><h3 style="margin:0">こまったとき</h3>${q('次の日に進まない','「今日」のいちばん下の「今日の分を完了にする」か「Day ○ に進む」を押してください。押すまで、同じ Day のままです。')}${q('1日の問題が多すぎる・少なすぎる','「記録」のページの「コースの長さ」で変えられます。長いコースほど、1日の問題が少なくなります。解いた記録は消えません。')}${q('問題に答えるのを、途中でやめたい','「× やめる」を押してください。答えた分は残ります。次は「続きから」で始められます。')}${q('動画が出ない','電波のよい所で、ページを一度閉じて、開き直してください。急ぐときは「読む」で進めましょう。')}${tutGH?q('記録が消えた・別のスマホで使いたい','同じIDとパスワードでログインすると、続きから使えます。')+q('IDやパスワードを忘れた','先生に言ってください。再設定できます。'):q('記録が消えた','いつもと同じスマホの、同じブラウザで開いてください。')}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-helpgo]');if(b)go(b.dataset.helpgo)});
+{const _g=go;go=function(t){_g(t);const h=document.querySelector('.hbtn');if(h)h.setAttribute('aria-current',t==='help')}}
 </script>
 
 </body></html>
