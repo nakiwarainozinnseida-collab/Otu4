@@ -19,6 +19,7 @@
 .mvbox video{display:block;width:100%;aspect-ratio:16/9;background:#fdf1e7;border-radius:10px}.mvctl{margin-top:8px}.mverr{color:var(--ng);margin:8px 0 0}
 .exmv{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.exmv summary{cursor:pointer;line-height:1.5}.exmvb{margin-top:10px}
 .mvpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mvpick .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;text-align:center;line-height:1.35}.mvpick .btn span{font-size:12px;font-weight:400}
+.vgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:8px}.vit{font:inherit;color:inherit;text-align:left;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}.vit[aria-current="true"]{outline:3px solid var(--amber)}.vit .th{position:relative;display:block;aspect-ratio:16/9;background:#fdf1e7}.vit img{width:100%;height:100%;object-fit:cover;display:block}.vit .tm{position:absolute;right:6px;bottom:6px;background:rgba(20,24,30,.82);color:#fff;font-size:12px;line-height:1;padding:4px 6px;border-radius:5px}.vit .sn{position:absolute;left:6px;top:6px;background:#1d7f4e;color:#fff;font-size:12px;line-height:1;padding:4px 6px;border-radius:5px}.vit .nm{padding:8px 10px 10px;font-size:14px;line-height:1.4;font-weight:600}
 </style></head><body>
 <title>乙4 30日ドリル</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -235,6 +236,7 @@ window.__API='https://script.google.com/macros/s/AKfycbxO_G0Za0b2WrdT_IZcx71D_Eu
   <nav class="tabs" role="tablist" id="tabs">
     <button data-t="today" aria-selected="true">今日</button>
     <button data-t="review">復習<span class="badge" id="dueBadge" hidden></span></button>
+    <button data-t="vids">動画</button>
     <button data-t="train">特訓</button>
     <button data-t="bank">問題集</button>
     <button data-t="figs">暗記</button>
@@ -950,7 +952,7 @@ function renderTop(){const n=Math.min(duePool().length,DUECAP)+cardDue().length;
 function go(t){tab=t;session=null;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));render();window.scrollTo(0,0)}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
 function render(){renderTop();const m=$('#main');if(session){m.innerHTML=session.exday?renderEx():session.movie?renderMovie():session.lesson?renderLesson():session.cards?renderCard():session.mock&&!session.graded?renderMock():renderQuiz();bindQuiz();linkFigs();bindMv();return}
- m.innerHTML=({today:vToday,review:vReview,train:vTrain,bank:vBank,figs:vFigs,gloss:vGloss,prog:vProg,teach:vTeach})[tab]();bindView();linkFigs()}
+ m.innerHTML=({today:vToday,review:vReview,vids:vVids,train:vTrain,bank:vBank,figs:vFigs,gloss:vGloss,prog:vProg,teach:vTeach})[tab]();bindView();linkFigs()}
 // ---------- today ----------
 function vToday(){const cd=curDay();const d=selDay||cd;const p=PLAN[d-1];const due=duePool().length;const qs=dayQuestions(d);
  const answered=qs.filter(id=>S.q[id]&&S.q[id].t).length;const done=!!S.days[d];
@@ -2000,6 +2002,20 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.clas
  if(TTS.on)TTS.stop();
  b.innerHTML=mvBox(d.dataset.src).replace('id="mv"','').replace('controls','controls autoplay');const v=b.querySelector('video');v.playbackRate=v.defaultPlaybackRate=mvRate;v.addEventListener('error',()=>{b.querySelector('.mverr').hidden=false});
  b.querySelectorAll('[data-mvc]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();const c=x.dataset.mvc;if(c==='r'){const a=[1,1.25,1.5,.8];mvRate=a[(a.indexOf(mvRate)+1)%a.length];v.playbackRate=v.defaultPlaybackRate=mvRate;x.textContent='速さ '+mvRate+'倍'}else v.currentTime=Math.max(0,Math.min((v.duration||1e4)-.1,v.currentTime+ +c))})},true);
+const vidGr=n=>n<=3?'はじめに':n<=16?'性質・消火':n<=35?'法令':'物理・化学';
+const vidId=k=>k[0]==='k'?k:+k-1;
+const vidAll=()=>Object.keys(MV).map(Number).sort((a,b)=>a-b).map(i=>({k:String(i+1),g:vidGr(i+1),n:NP.T[i].n.replace('（計算なし）',''),s:MV[i],src:mvF(i)})).concat(Object.keys(KV).map(Number).sort((a,b)=>a-b).map(i=>({k:'k'+(i+1),g:'計算',n:NP.K[i].n,s:KV[i],src:'mov/k'+String(i+1).padStart(2,'0')})));
+// ---------- 動画一覧 ----------
+let vidK=null;
+const vidKey=src=>{const m=String(src).match(/mov\/(k?)(\d\d)/);return m?(m[1]?'k':'')+(+m[2]):''};
+const vidSeen=k=>{const a=S.mv||{};return !!a[vidId(k)]};
+function vidPlay(k){const A=vidAll(),v=A.find(x=>x.k===k);if(!v)return"";const nx=A[A.indexOf(v)+1];return `<div class="card" id="vidp"><div class="small muted">${v.g}</div><h2 style="margin:2px 0 10px">${v.n}</h2>${mvBox(v.src).replace('id="mv" ','')}${nx?`<button class="btn" data-vid="${nx.k}" style="margin-top:10px">次の動画：${nx.n} ▶</button>`:''}</div>`}
+function vVids(){const A=vidAll(),G=[...new Set(A.map(x=>x.g))],n=A.filter(x=>vidSeen(x.k)).length;return `<div class="stack">${vidK?vidPlay(vidK):''}<div class="card"><h2 style="margin:0">動画一覧</h2><p class="small muted" style="margin:6px 0 0">全${A.length}本。1本は約2分です。最後まで見た動画には「✓ 見た」がつきます。</p><p style="margin:8px 0 0"><b class="num" style="font-size:22px">${n}</b>／${A.length}本 見ました</p><div class="row" style="margin-top:10px">${G.map((g,i)=>`<button class="btn small" data-vidg="${i}">${g}</button>`).join('')}</div></div>${G.map((g,i)=>{const L=A.filter(x=>x.g===g);return `<div class="card" id="vg${i}"><h3 style="margin:0">${g} <span class="small muted">${L.length}本</span></h3><div class="vgr">${L.map(x=>`<button class="vit" data-vid="${x.k}" aria-current="${x.k===vidK}"><span class="th"><img src="${x.src}.jpg" alt="" loading="lazy">${vidSeen(x.k)?'<span class="sn">✓ 見た</span>':''}<span class="tm">${mvT(x.s)}</span></span><span class="nm">${x.n}</span></button>`).join('')}</div></div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{if(e.target.closest('#tabs button'))vidK=null},true);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-vidg]');if(g){document.getElementById('vg'+g.dataset.vidg).scrollIntoView({block:'start',behavior:'smooth'});return}
+ const b=e.target.closest('[data-vid]');if(b){vidK=b.dataset.vid;if(TTS.on)TTS.stop();render();window.scrollTo(0,0);const v=document.querySelector('#vidp video');if(v){v.playbackRate=v.defaultPlaybackRate=mvRate;v.addEventListener('error',()=>{document.querySelector('#vidp .mverr').hidden=false});const p=v.play();if(p&&p.catch)p.catch(()=>{})}return}
+ const c=e.target.closest('#vidp [data-mvc]');if(c){const v=document.querySelector('#vidp video'),x=c.dataset.mvc;if(x==='r'){const a=[1,1.25,1.5,.8];mvRate=a[(a.indexOf(mvRate)+1)%4];v.playbackRate=v.defaultPlaybackRate=mvRate;c.textContent='速さ '+mvRate+'倍'}else v.currentTime=Math.max(0,Math.min((v.duration||1e4)-.1,v.currentTime+ +x))}});
+document.addEventListener('ended',e=>{const k=vidKey(e.target.currentSrc||e.target.src||'');if(!k)return;S.mv=S.mv||{};if(!S.mv[vidId(k)]){S.mv[vidId(k)]=1;save()}if(tab==='vids'&&!session){const t=document.querySelector(`.vit[data-vid="${k}"] .th`);if(t&&!t.querySelector('.sn'))t.insertAdjacentHTML('beforeend','<span class="sn">✓ 見た</span>')}},true);
 // ---------- cards ----------
 function startCards(ids,title){if(!ids.length)return;session={cards:true,ids:ids.slice(),i:0,flip:false,title,res:{}};render();window.scrollTo(0,0)}
 function renderCard(){const s=session;if(s.i>=s.ids.length){const ids=Object.keys(s.res);const ok=ids.filter(i=>s.res[i]).length;const ng=ids.filter(i=>!s.res[i]);
@@ -2407,7 +2423,7 @@ function ghLoginView(){const d=document.createElement('div');d.id='ghlogin';d.in
 if(AUTH)LSK=LSK+'-'+AUTH.id;
 setTimeout(function ghBoot(){if(AUTH&&!S.name){S.name=AUTH.name}if(!API){document.body.insertAdjacentHTML('afterbegin','<div style="background:#c0322b;color:#fff;padding:8px;text-align:center">記録サーバーのURLが設定されていません（先生向け：index.html の __API を設定）</div>');return}
  if(!AUTH){ghLoginView();return}
- ghPull(true);setInterval(()=>{if(!dirty&&!session&&document.visibilityState==='visible')ghPull()},120000)},0);
+ ghPull(true);setInterval(()=>{if(!dirty&&!session&&document.visibilityState==='visible'&&!document.querySelector('#vidp video'))ghPull()},120000)},0);
 
 // ---------- boot ----------
 (function(){const l=lsGet();if(l&&l.v)S=Object.assign(S,l);render()})();
@@ -2419,6 +2435,8 @@ setTimeout(function ghBoot(){if(AUTH&&!S.name){S.name=AUTH.name}if(!API){documen
  if(TEACH&&!document.querySelector('[data-t="teach"]')){const b=document.createElement('button');b.dataset.t='teach';b.textContent='先生';b.setAttribute('aria-selected','false');$('#tabs').appendChild(b)}
  if(!snap||!snap.exists){dirty=true;flush()}if(!session)render();else renderTop()}catch(e){}})();
 
+
+;(()=>{const f=()=>{if(location.hash==='#video'&&tab!=='vids')go('vids')};window.addEventListener('hashchange',f);[0,400,1500].forEach(t=>setTimeout(f,t))})();
 </script>
 
 </body></html>
